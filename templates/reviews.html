@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">⭐ Відгуки клієнтів</h2>
+<div class="row">
+    {% for r in reviews %}
+    <div class="col-md-6 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title">{{ r.last_name }} {{ r.first_name }}</h5>
+                    <div class="h5 mb-0">
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-star-fill"></i> {{ r.rating }}
+                        </span>
+                    </div>
+                </div>
+                <h6 class="card-subtitle mb-2 text-muted">Тур: {{ r.tour_title }}</h6>
+                <p class="card-text">"{{ r.comment }}"</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">📋 Журнал бронювань</h2>
+        <p class="text-muted">Керування замовленнями та статусами оплат</p>
+    </div>
+    <button class="btn btn-success shadow-sm" data-bs-toggle="modal" data-bs-target="#addBookingModal">
+        <i class="bi bi-plus-circle me-2"></i>Нове бронювання
+    </button>
+</div>
+
+<div class="mb-3">
+    <input type="text" id="tableSearch" class="form-control w-25" placeholder="🔍 Пошук за туром або клієнтом...">
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">ID</th>
+                    <th>Клієнт</th>
+                    <th>Тур / Дата</th>
+                    <th>Сума</th>
+                    <th>Статус</th>
+                    <th class="text-end pe-4">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td class="ps-4 text-muted">#{{ b.booking_id }}</td>
+                    <td><strong>{{ b.last_name }} {{ b.first_name }}</strong></td>
+                    <td>
+                        <div>{{ b.tour_title }}</div>
+                        <small class="text-muted"><i class="bi bi-calendar-event"></i> {{ b.travel_date }}</small>
+                    </td>
+                    <td><span class="fw-bold text-primary">${{ b.total_price }}</span></td>
+                    <td>
+                        {% if b.status == 'Paid' %}
+                            <span class="badge bg-success">Оплачено</span>
+                        {% elif b.status == 'Partial' %}
+                            <span class="badge bg-warning text-dark">Частково</span>
+                        {% elif b.status == 'Canceled' %}
+                            <span class="badge bg-danger">Скасовано</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Новий</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <a href="/bookings/edit/{{ b.booking_id }}" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="/bookings/delete/{{ b.booking_id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Видалити бронювання?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addBookingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">🆕 Нове замовлення</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/bookings/add" method="POST">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">Виберіть клієнта</label>
+                        <select name="client_id" class="form-select" required>
+                            {% for c in clients %}
+                                <option value="{{ c.client_id }}">{{ c.last_name }} {{ c.first_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Виберіть тур</label>
+                        <select name="tour_id" class="form-select" required>
+                            {% for t in tours %}
+                                <option value="{{ t.tour_id }}">{{ t.title }} (${{ t.base_price }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Відповідальний менеджер</label>
+                        <select name="manager_id" class="form-select" required>
+                            {% for m in managers %}
+                                <option value="{{ m.manager_id }}">{{ m.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Дата поїздки</label>
+                            <input type="date" name="travel_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Фінальна ціна ($)</label>
+                            <input type="number" step="0.01" name="total_price" class="form-control" placeholder="1200.00" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Статус</label>
+                        <select name="status" class="form-select">
+                            <option value="New">Новий</option>
+                            <option value="Confirmed">Підтверджено</option>
+                            <option value="Paid">Оплачено</option>
+                            <option value="Partial">Часткова оплата</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Закрити</button>
+                    <button type="submit" class="btn btn-success">Створити бронювання</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

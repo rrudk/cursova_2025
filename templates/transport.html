@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🚌 Транспортна база</h2>
+    <button class="btn btn-success shadow-sm" data-bs-toggle="modal" data-bs-target="#addTransportModal">
+        <i class="bi bi-plus-lg me-2"></i>Додати транспорт
+    </button>
+</div>
+
+<div class="row">
+    {% for t in transport %}
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5 class="card-title">{{ t.company_name }}</h5>
+                    <a href="/transport/delete/{{ t.transport_id }}" class="text-danger" onclick="return confirm('Видалити?')">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+                <p class="text-muted small">{{ t.type }}</p>
+                <div class="bg-light p-2 rounded">
+                    <strong>ID/Рейс:</strong> {{ t.identifier }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="addTransportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="/transport/add" method="POST" class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">🆕 Реєстрація транспорту</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label">Тип</label>
+                    <select name="type" class="form-select">
+                        <option value="Літак">Літак</option>
+                        <option value="Автобус">Автобус</option>
+                        <option value="Потяг">Потяг</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Компанія-перевізник</label>
+                    <input type="text" name="company_name" class="form-control" placeholder="Напр. МАУ" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ідентифікатор (Рейс)</label>
+                    <input type="text" name="identifier" class="form-control" placeholder="PS-777" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success w-100">Додати до бази</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

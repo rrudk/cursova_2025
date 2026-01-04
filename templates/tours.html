@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">🗺️ Каталог турів</h2>
+        <p class="text-muted small">Управління актуальними пропозиціями агентства</p>
+    </div>
+    <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addTourModal">
+        <i class="bi bi-plus-lg me-2"></i>Створити новий тур
+    </button>
+</div>
+
+<div class="mb-3">
+    <input type="text" id="tableSearch" class="form-control w-25" placeholder="🔍 Пошук за готелем або назвою...">
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Тур / Напрямок</th>
+                    <th>Готель</th>
+                    <th>Тип</th>
+                    <th>Тривалість</th>
+                    <th>Ціна</th>
+                    <th class="text-end pe-4">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tours %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-bold">{{ t.title }}</div>
+                        <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ t.country_name }}</small>
+                    </td>
+                    <td>
+                        <div>{{ t.hotel_name }}</div>
+                        <small class="text-warning"><i class="bi bi-star-fill"></i> {{ t.stars }} / 5</small>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ t.type_name }}</span></td>
+                    <td>{{ t.duration_nights }} ночей</td>
+                    <td class="fw-bold text-primary">${{ t.base_price }}</td>
+                    <td class="text-end pe-4">
+                        <a href="/tours/edit/{{ t.tour_id }}" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>
+                        <a href="/tours/delete/{{ t.tour_id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Видалити цей тур?')"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addTourModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">🆕 Додати новий тур</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/tours/add" method="POST">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">Назва туру</label>
+                        <input type="text" name="title" class="form-control" placeholder="Напр. Weekend у Парижі" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Виберіть готель</label>
+                            <select name="hotel_id" class="form-select" required>
+                                {% for h in hotels %}
+                                    <option value="{{ h.hotel_id }}">{{ h.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Тип туру</label>
+                            <select name="tour_type_id" class="form-select" required>
+                                {% for tp in types %}
+                                    <option value="{{ tp.type_id }}">{{ tp.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Місто вильоту</label>
+                            <input type="text" name="departure_city" class="form-control" placeholder="Київ" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Кількість ночей</label>
+                            <input type="number" name="duration_nights" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Базова ціна ($)</label>
+                        <input type="number" step="0.01" name="base_price" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary w-100">Зберегти тур</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
